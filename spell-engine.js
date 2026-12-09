@@ -10,16 +10,16 @@ function sound(s){return clean(s).replace(/ph/g,"f").replace(/ght/g,"t").replace
 function local(q){let pool=new Set([...dict,...Object.values(corrections)]),out=[];for(let w of pool){let d=distance(q,w),sd=distance(sound(q),sound(w));if(d<=Math.max(2,Math.floor(q.length*.32))||sd<=1)out.push({word:w,score:100-d*14-sd*5,reason:sd<=1?"Similar sound":"Similar spelling",source:"local"})}return out.sort((a,b)=>b.score-a.score).slice(0,8)}
 async function remote(q,kind,context){let url=kind==="sound"?"https://api.datamuse.com/words?sl=":"https://api.datamuse.com/words?sp=";let params=new URLSearchParams({max:"12"});if(context){let tokens=String(context).toLowerCase().match(/[a-z]+/g)||[];let target=clean(q),at=tokens.indexOf(target);let left=at>0?tokens[at-1]:tokens.length?tokens[tokens.length-1]:"";let right=at>=0&&at<tokens.length-1?tokens[at+1]:tokens.length>1?tokens[0]:"";if(left)params.set("lc",left);if(right&&right!==left)params.set("rc",right)}let ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);try{let r=await fetch(url+encodeURIComponent(q)+"&"+params.toString(),{signal:ctl.signal});if(!r.ok)throw Error();return (await r.json()).map(x=>({word:x.word,score:x.score||0,reason:kind==="sound"?"Sounds similar":"Spelling is similar",source:"Datamuse"}))}finally{clearTimeout(t)}}
 function contextualAlternative(q,context){
-const s=String(context||"").toLowerCase().replace(/[^a-z' ]/g," ").replace(/\\s+/g," ").trim();
+const s=String(context||"").toLowerCase().replace(/[^a-z' ]/g," ").replace(/\s+/g," ").trim();
 const rules=[
-{pair:["your","you're"],bad:/\\byour\\s+(welcome|right|wrong|going|coming|doing|being)\\b/,good:"you're",badWord:"your",reason:"“You're” means “you are”; “your” shows ownership."},
-{pair:["you're","your"],bad:/\\byou're\\s+(phone|book|house|friend|name|idea|mother|father|car|work)\\b/,good:"your",badWord:"you're",reason:"“Your” shows ownership; “you're” means “you are”."},
-{pair:["their","there"],bad:/\\btheir\\s+(is|are|was|were|go|going|here)\\b/,good:"there",badWord:"their",reason:"“There” points to a place or introduces something."},
-{pair:["there","their"],bad:/\\bthere\\s+(bag|book|house|car|friend|family|mother|father|phone|name|dog|team)\\b/,good:"their",badWord:"there",reason:"“Their” shows that something belongs to them."},
-{pair:["its","it's"],bad:/\\bits\\s+(is|was|has|does)\\b/,good:"it's",badWord:"its",reason:"“It's” means “it is” or “it has”."},
-{pair:["it's","its"],bad:/\\bit's\\s+(color|colour|name|tail|size|shape|owner|price|cover)\\b/,good:"its",badWord:"it's",reason:"“Its” shows ownership; “it's” means “it is”."},
-{pair:["then","than"],bad:/\\b(more|less|better|worse|taller|shorter|faster|slower|older|younger)\\s+then\\b/,good:"than",badWord:"then",reason:"Use “than” when comparing things."},
-{pair:["loose","lose"],bad:/\\b(loose)\\s+(weight|a|the|your|his|her|their)\\b/,good:"lose",badWord:"loose",reason:"“Lose” means to misplace something or not win."}
+{pair:["your","you're"],bad:/\byour\s+(welcome|right|wrong|going|coming|doing|being)\b/,good:"you're",badWord:"your",reason:"“You're” means “you are”; “your” shows ownership."},
+{pair:["you're","your"],bad:/\byou're\s+(phone|book|house|friend|name|idea|mother|father|car|work)\b/,good:"your",badWord:"you're",reason:"“Your” shows ownership; “you're” means “you are”."},
+{pair:["their","there"],bad:/\btheir\s+(is|are|was|were|go|going|here)\b/,good:"there",badWord:"their",reason:"“There” points to a place or introduces something."},
+{pair:["there","their"],bad:/\bthere\s+(bag|book|house|car|friend|family|mother|father|phone|name|dog|team)\b/,good:"their",badWord:"there",reason:"“Their” shows that something belongs to them."},
+{pair:["its","it's"],bad:/\bits\s+(is|was|has|does)\b/,good:"it's",badWord:"its",reason:"“It's” means “it is” or “it has”."},
+{pair:["it's","its"],bad:/\bit's\s+(color|colour|name|tail|size|shape|owner|price|cover)\b/,good:"its",badWord:"it's",reason:"“Its” shows ownership; “it's” means “it is”."},
+{pair:["then","than"],bad:/\b(more|less|better|worse|taller|shorter|faster|slower|older|younger)\s+then\b/,good:"than",badWord:"then",reason:"Use “than” when comparing things."},
+{pair:["loose","lose"],bad:/\b(loose)\s+(weight|a|the|your|his|her|their)\b/,good:"lose",badWord:"loose",reason:"“Lose” means to misplace something or not win."}
 ];
 for(const r of rules){if(r.pair.includes(q)&&q===r.badWord&&r.bad.test(s))return {word:r.good,reason:r.reason}}
 return null;
