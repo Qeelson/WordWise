@@ -191,11 +191,10 @@ $("detectiveNext").onclick=()=>{
   $("detectiveExplain").style.display="block";
   $("detectiveFeedback").textContent="Good work, detective. Play again for a new order.";
   $("detectiveFeedback").className="feedback good";
-  $("detectiveNext").textContent="Play again";$("detectiveNext").onclick=()=>{startDetective();$("detectiveNext").onclick=advanceDetective};return;
+  $("detectiveNext").textContent="Play again";$("detectiveNext").disabled=false;detectiveAnswered=false;return;
  }
  detectiveIndex++;showDetectiveCase();
 };
-function advanceDetective(){if(detectiveAnswered){detectiveIndex++;showDetectiveCase()}}
 startDetective();
 
 function go(page){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===page));if(page==="spelldesk")renderSpellSaved();if(page==="vocab")renderVocab();if(page==="school")renderLessons();if(page==="assessment")showAssessmentIntro();if(page==="speed")resetSpeed();if(page==="sentence")startSentence();if(page==="weak")renderWeak();if(page==="arena")renderHunterList();if(page==="progress")renderAll();window.scrollTo({top:0,behavior:"smooth"})}
