@@ -32,7 +32,7 @@ function addWord(w){if(!/^[a-z]{2,30}$/.test(w))return;COMMON.add(w);const n=w.l
 for(const w of COMMON)addWord(w);
 const ready=fetch('https://raw.githubusercontent.com/neopass/wordlist/master/default.txt')
  .then(r=>{if(!r.ok)throw new Error('Dictionary download failed');return r.text()})
- .then(t=>{for(const w of t.split(/\\r?\\n/))addWord(w.trim().toLowerCase());return COMMON.size})
+ .then(t=>{for(const w of t.split(/\r?\n/))addWord(w.trim().toLowerCase());return COMMON.size})
  .catch(()=>COMMON.size);
 function nearbyWords(w){const out=[];for(let n=Math.max(2,w.length-2);n<=Math.min(30,w.length+2);n++){const b=wordBuckets.get(n);if(b)for(const x of b)out.push(x)}return out}
 function soundKey(s){s=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');if(!s)return'';const map={b:'1',f:'1',p:'1',v:'1',c:'2',g:'2',j:'2',k:'2',q:'2',s:'2',x:'2',z:'2',d:'3',t:'3',l:'4',m:'5',n:'5',r:'6'};let out=s[0].toUpperCase(),last=map[s[0]]||'';for(let i=1;i<s.length&&out.length<4;i++){const n=map[s[i]]||'';if(n&&n!==last)out+=n;last=n;}return(out+'000').slice(0,4)}
