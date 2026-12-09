@@ -39,6 +39,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9ebff 0,transparent 38%),var
 <button class="nav" data-page="scramble"><span class="ico">🔤</span>Word Scramble</button><button class="nav" data-page="builder"><span class="ico">🧱</span>Build the Word</button>
 <button class="nav" data-page="missing"><span class="ico">🧩</span>Missing Letters</button>
 <button class="nav" data-page="listen"><span class="ico">🎧</span>Spell by Ear</button>
+<button class="nav" data-page="detective"><span class="ico">🕵️</span>Word Detective</button>
 <div class="navlabel">Keep learning</div>
 <button class="nav" data-page="vocab"><span class="ico">📚</span>Word Academy</button>
 <button class="nav" data-page="quests"><span class="ico">🎯</span>Daily Quests</button>
@@ -76,6 +77,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9ebff 0,transparent 38%),var
 <section class="page" id="page-quests"><div class="gamehead"><div class="eyebrow">Your daily goals</div><h1>🎯 Daily Quests</h1><p>Complete small missions to earn extra coins and XP.</p></div><div class="card"><div class="sectionhead"><h2>Today's missions</h2><span class="tag" id="questProgress">0/3 completed</span></div><div id="allQuests"></div><p class="footnote">Quests refresh each new day. Your overall XP and coins are saved on this device.</p></div></section>
 <section class="page" id="page-weak"><div class="gamehead"><div class="eyebrow">Personal practice list</div><h1>💡 My Weak Words</h1><p>Words you miss are collected here, so you can give them another try.</p></div><div class="card"><div class="sectionhead"><h2>Your spelling patterns</h2><span class="tag" id="profileTotal">0 checks</span></div><div class="stats" style="margin:12px 0"><div class="stat"><b id="profileMisses">0</b><small>Words corrected</small></div><div class="stat"><b id="profileRepeat">0</b><small>Repeat trouble words</small></div><div class="stat"><b id="profileAccuracy">—</b><small>Exact spelling checks</small></div></div><p class="muted" id="profileInsight">Use Spell a word and your spelling history will start to reveal patterns.</p></div><div class="card" style="margin-top:14px"><div class="sectionhead"><h2>Words to practise</h2><span class="muted" id="weakCount">0 words</span></div><div class="wordlist" id="weakList"></div></div><div class="card" style="margin-top:14px"><div class="sectionhead"><h2>Recent spelling history</h2><span class="muted">Saved on this device</span></div><div class="wordlist" id="spellHistoryList"></div></div></section>
 <section class="page" id="page-checker"><div class="gamehead"><div class="eyebrow">Writing helper</div><h1>✍️ Writing Checker</h1><p>Check a sentence or paragraph and review spelling suggestions.</p></div><div class="card checker"><textarea id="writing" placeholder="Try writing something here..."></textarea><div class="playactions" style="justify-content:flex-start"><button class="btn" id="checkWriting">Check my writing</button><button class="btn ghost" id="clearWriting">Clear</button></div><div class="feedback" id="checkerStatus" style="text-align:left"></div><div class="result" id="checkerResults"></div><p class="footnote">Your text is sent to the LanguageTool public spelling service when you check it. Avoid entering passwords or private information.</p></div></section>
+<section class="page" id="page-detective"><div class="gamehead"><div class="eyebrow">Game mode 07 · words that sound alike</div><h1>🕵️ Word Detective</h1><p>Investigate the sentence. Find the word that fits its meaning, not just the sound.</p></div><div class="card playcard"><div class="playlabel" id="detectiveRound">CASE 1</div><div class="prompt" id="detectivePrompt">The clue will appear here.</div><p class="hint" id="detectiveQuestion">Which word belongs in the blank?</p><div class="choicegrid" id="detectiveChoices"></div><div class="spelltip" id="detectiveExplain" style="display:none;text-align:left"></div><div class="feedback" id="detectiveFeedback" aria-live="polite"></div><div class="playactions"><button class="btn" id="detectiveNext" disabled>Next case →</button></div><p class="muted" id="detectiveScore" style="font-size:12px">Solved: 0 · Cases: 0</p></div></section>
 <section class="page" id="page-progress"><div class="gamehead"><div class="eyebrow">Look how far you've come</div><h1>🏆 My Progress</h1><p>Every correct answer is a step forward. Keep going!</p></div><div class="statsgrid"><div class="card stat"><div class="staticon">⚡</div><div><strong id="pXP">0</strong><small>XP earned</small></div></div><div class="card stat"><div class="staticon">🎮</div><div><strong id="pGames">0</strong><small>Correct answers</small></div></div><div class="card stat"><div class="staticon">📖</div><div><strong id="pWords">0</strong><small>Words learned</small></div></div><div class="card stat"><div class="staticon">🔥</div><div><strong id="pStreak">0</strong><small>Day streak</small></div></div></div><div class="card"><div class="sectionhead"><h2>Achievements</h2><span class="muted">Collect them all</span></div><div class="achievementgrid" id="achievements"></div></div><div class="card" style="margin-top:14px"><div class="sectionhead"><h2>Learning history</h2><button class="linkbtn" id="resetProgress">Reset progress</button></div><div id="historyText" class="muted" style="font-size:13px">Your learning journey starts here.</div></div></section>
 </main>
 </div>
@@ -145,6 +147,57 @@ if($("spellHistoryList"))$("spellHistoryList").innerHTML=history.length?history.
 }
 function renderWeak(){renderSpellProfile();const box=$("weakList");$("weakCount").textContent=data.weak.length+" words";if(!data.weak.length){box.innerHTML='<div class="empty">✨ No tricky words yet. Words you miss in games will appear here.</div>';return}box.innerHTML=data.weak.map(w=>'<div class="worditem"><div class="w">'+w+'<small>'+(bank.find(x=>x.w===w)?.m||"Keep practising this word.")+'</small></div><button class="btn soft" data-practice="'+w+'">Practise</button></div>').join("")}
 function renderAchievements(){const items=[["🌱","First steps","Earn your first XP",data.xp>0],["🎯","Sharp shooter","Get 10 correct answers",data.correct>=10],["📚","Bookworm","Learn 5 words",data.learned.length>=5],["🔥","On a roll","Build a 3-day streak",data.streak>=3],["💎","XP collector","Earn 250 XP",data.xp>=250],["👑","Word legend","Earn 1,000 XP",data.xp>=1000]];$("achievements").innerHTML=items.map(a=>'<div class="achievement '+(a[3]?"unlocked":"")+'"><div class="medal">'+a[0]+'</div><b>'+a[1]+'</b><small>'+a[2]+'</small></div>').join("")}
+
+const detectiveCases=[
+{s:"_____ going to enjoy the trip.",q:"Which form means “you are”?",a:"You're",o:["Your","You're"],why:"You're means you are. Your shows ownership."},
+{s:"Put the books over _____.",q:"Which word means “in that place”?",a:"there",o:["their","there","they're"],why:"There refers to a place. Their shows ownership; they're means they are."},
+{s:"I have _____ apples than you.",q:"Which word means a greater number?",a:"more",o:["more","moor"],why:"More means a greater amount. Moor refers to open land or securing a boat."},
+{s:"The dog wagged _____ tail.",q:"Which word shows ownership?",a:"its",o:["it's","its"],why:"Its shows ownership. It's means it is or it has."},
+{s:"This box is _____ heavy for me.",q:"Which word means excessively?",a:"too",o:["to","two","too"],why:"Too means excessively or also. To marks direction; two is the number 2."},
+{s:"She is taller _____ her brother.",q:"Which word is used for comparison?",a:"than",o:["then","than"],why:"Than is used in comparisons. Then refers to time or sequence."},
+{s:"I don't know _____ he will arrive.",q:"Which word introduces uncertainty?",a:"whether",o:["weather","whether"],why:"Whether introduces uncertainty or alternatives. Weather means outdoor conditions."},
+{s:"Please _____ the blue folder.",q:"Which word means select?",a:"choose",o:["chose","choose"],why:"Choose is present tense. Chose is the past tense."},
+{s:"The medicine may _____ how you feel.",q:"Which word is usually a verb meaning influence?",a:"affect",o:["effect","affect"],why:"Affect is usually a verb. Effect is usually a noun meaning result."},
+{s:"I would like _____ cups of tea.",q:"Which word is the number 2?",a:"two",o:["too","to","two"],why:"Two is the number 2. Too means also or excessively."}
+];
+let detectiveIndex=0,detectiveSolved=0,detectiveAnswered=false,detectiveOrder=[];
+function startDetective(){detectiveOrder=detectiveCases.map((_,i)=>i).sort(()=>Math.random()-.5);detectiveIndex=0;detectiveSolved=0;showDetectiveCase()}
+function showDetectiveCase(){
+ const item=detectiveCases[detectiveOrder[detectiveIndex]];detectiveAnswered=false;
+ $("detectiveRound").textContent="CASE "+(detectiveIndex+1)+" OF "+detectiveCases.length;
+ $("detectivePrompt").textContent=item.s;$("detectiveQuestion").textContent=item.q;
+ $("detectiveExplain").style.display="none";$("detectiveExplain").textContent="";
+ $("detectiveFeedback").textContent="";$("detectiveFeedback").className="feedback";
+ $("detectiveNext").disabled=true;$("detectiveNext").textContent=detectiveIndex===detectiveCases.length-1?"Finish investigation →":"Next case →";
+ $("detectiveChoices").innerHTML=item.o.map(w=>'<button type="button" class="choice" data-detective="'+w+'">'+w+'</button>').join("");
+ $("detectiveScore").textContent="Solved: "+detectiveSolved+" · Cases: "+detectiveIndex;
+}
+$("detectiveChoices").onclick=e=>{
+ const b=e.target.closest("[data-detective]");if(!b||detectiveAnswered)return;detectiveAnswered=true;
+ const item=detectiveCases[detectiveOrder[detectiveIndex]],ok=b.dataset.detective===item.a;
+ document.querySelectorAll("#detectiveChoices .choice").forEach(x=>{x.disabled=true;if(x.dataset.detective===item.a)x.classList.add("correct")});
+ if(ok){detectiveSolved++;$("detectiveFeedback").textContent="Case solved! You found the word that fits. 🔎";$("detectiveFeedback").className="feedback good";addXP(12,5,item.a)}
+ else{$("detectiveFeedback").textContent="Not quite. The word that fits is "+item.a+".";$("detectiveFeedback").className="feedback bad";b.classList.add("wrong");miss(item.a)}
+ $("detectiveExplain").textContent="Detective's note: "+item.why;$("detectiveExplain").style.display="block";
+ $("detectiveNext").disabled=false;$("detectiveScore").textContent="Solved: "+detectiveSolved+" · Cases: "+(detectiveIndex+1);
+};
+$("detectiveNext").onclick=()=>{
+ if(!detectiveAnswered)return;
+ if(detectiveIndex===detectiveCases.length-1){
+  $("detectivePrompt").textContent="Investigation complete!";
+  $("detectiveQuestion").textContent="You solved "+detectiveSolved+" out of "+detectiveCases.length+" cases.";
+  $("detectiveChoices").innerHTML="";
+  $("detectiveExplain").textContent="Remember the differences and look for context clues when writing.";
+  $("detectiveExplain").style.display="block";
+  $("detectiveFeedback").textContent="Good work, detective. Play again for a new order.";
+  $("detectiveFeedback").className="feedback good";
+  $("detectiveNext").textContent="Play again";$("detectiveNext").onclick=()=>{startDetective();$("detectiveNext").onclick=advanceDetective};return;
+ }
+ detectiveIndex++;showDetectiveCase();
+};
+function advanceDetective(){if(detectiveAnswered){detectiveIndex++;showDetectiveCase()}}
+startDetective();
+
 function go(page){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===page));if(page==="spelldesk")renderSpellSaved();if(page==="vocab")renderVocab();if(page==="school")renderLessons();if(page==="assessment")showAssessmentIntro();if(page==="speed")resetSpeed();if(page==="sentence")startSentence();if(page==="weak")renderWeak();if(page==="arena")renderHunterList();if(page==="progress")renderAll();window.scrollTo({top:0,behavior:"smooth"})}
 document.addEventListener("click",e=>{const nav=e.target.closest("[data-page]");if(nav)go(nav.dataset.page);const goBtn=e.target.closest("[data-go]");if(goBtn)go(goBtn.dataset.go);const practice=e.target.closest("[data-practice]");if(practice){const w=practice.dataset.practice;go("arena");arenaWord=w;startArena(true)}});
 $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
