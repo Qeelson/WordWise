@@ -22,7 +22,7 @@ WordWise is a mobile-friendly spelling and vocabulary game. It combines a clean 
 - Responsive layout for phones, tablets, and desktop
 - Progress saved locally in the browser with localStorage
 
-## Run locally
+## Spelling engine\n\nThe local-first spelling engine uses a downloadable English word list, edit-distance typo matching, a small set of common sound-based corrections, and cautious context hints for selected real-word mix-ups. It does not silently change names, all-caps tokens, or words on your personal leave-alone list. The word list is loaded from the upstream project when online; a smaller built-in set remains available if it cannot be reached. This is an early engine and should not be treated as a complete dictionary or as guaranteed correction.\n\nThird-party word-list attribution is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).\n\n## Run locally
 
 Open `index.html` in a modern browser. The game modes work without a backend. The Writing Checker uses the public LanguageTool API and requires an internet connection.
 
